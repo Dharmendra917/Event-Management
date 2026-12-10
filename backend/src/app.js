@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import path from "path";
 import { config } from "./config/config.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -21,6 +22,9 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", uptime: process.uptime(), timestamp: new Date() });
 });
 
+// auth routes
+app.use("/api/auth",authRoutes)
+
 // 404 handler
 app.use((req, res) => {
   res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found` });
@@ -29,6 +33,13 @@ app.use((req, res) => {
 // Global error handler
 app.use((err, _req, res, _next) => {
   console.error(err);
+  if (err?.name === "ZodError") {
+    return res.status(400).json({
+      success: false,
+      message: err.issues[0]?.message || "Validation failed",
+      issues: err.issues,
+    });
+  }
   const status = err.status || 500;
   res.status(status).json({
     success: false,
