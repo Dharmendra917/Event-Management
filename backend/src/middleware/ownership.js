@@ -1,4 +1,4 @@
-import Event from "../models/Event.js";
+import Event from "../models/eventModel.js";
 
 export async function requireEventOwnership(req, res, next) {
   try {

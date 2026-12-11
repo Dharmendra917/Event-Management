@@ -29,7 +29,17 @@ if (!process.env.UPLOAD_DIR) {
   throw new Error("UPLOAD_DIR is not set in the environment");
 }
 
+if (!process.env.IMAGEKIT_PUBLIC_KEY) {
+  throw new Error("IMAGEKIT_PUBLIC_KEY is required when using ImageKit");
+}
 
+if (!process.env.IMAGEKIT_PRIVATE_KEY) {
+  throw new Error("IMAGEKIT_PRIVATE_KEY is required when using ImageKit");
+}
+
+if (!process.env.IMAGEKIT_URL_ENDPOINT) {
+  throw new Error("IMAGEKIT_URL_ENDPOINT is required when using ImageKit");
+}
 
 export const config = {
   port: process.env.PORT,
@@ -39,4 +49,7 @@ export const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN,
   clientUrl: process.env.CLIENT_URL,
   uploadDir: process.env.UPLOAD_DIR,
+  imagekitPublicKey: process.env.IMAGEKIT_PUBLIC_KEY,
+  imagekitPrivateKey: process.env.IMAGEKIT_PRIVATE_KEY,
+  imagekitUrlEndpoint: process.env.IMAGEKIT_URL_ENDPOINT,
 };

@@ -19,6 +19,8 @@ const eventSchema = new mongoose.Schema(
     mode: { type: String, enum: ["online", "offline"], default: "offline" },
     bannerUrl: { type: String, default: "" },
     logoUrl: { type: String, default: "" },
+    bannerFileId: { type: String, default: "" },
+    logoFileId: { type: String, default: "" },
     organizerDetails: { type: String, default: "" },
     contactInfo: { type: String, default: "" },
     status: {
@@ -35,7 +37,7 @@ const eventSchema = new mongoose.Schema(
     regEndDate: { type: Date },
     maxRegistrations: { type: Number, default: 0 },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 eventSchema.index({ orgId: 1, createdAt: -1 });

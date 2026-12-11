@@ -6,6 +6,7 @@ import path from "path";
 import { config } from "./config/config.js";
 import authRoutes from "./routes/authRoutes.js";
 import dashboardRoutes from "../src/routes/dashboardRoutes.js"
+import eventRoutes from "../src/routes/eventRoutes.js"
 
 const app = express();
 
@@ -28,6 +29,9 @@ app.use("/api/auth",authRoutes)
 
 // dashboard routes
 app.use("/api/dashboard", dashboardRoutes);
+
+// event routes
+app.use("/api/events",eventRoutes)
 
 // 404 handler
 app.use((req, res) => {

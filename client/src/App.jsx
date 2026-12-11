@@ -7,6 +7,9 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import "./App.css";
 import DashboardLayout from "./components/DashboardLayout.jsx";
+import CreateEventPage from "./pages/CreateEventPage.jsx";
+import EditEventPage from "./pages/EditEventPage.jsx";
+import EventsListPage from "./pages/EventsListPage.jsx";
 
 function App() {
   return (
@@ -24,11 +27,12 @@ function App() {
           }
         >
           <Route index element={<DashboardPage />} />
-          <Route path="events" element={<PlaceholderPage title="Events" />} />
+          <Route path="events" element={<EventsListPage />} />
           <Route
             path="events/new"
-            element={<PlaceholderPage title="Create event" />}
+            element={<CreateEventPage/>}
           />
+          <Route path="events/:id/edit" element={<EditEventPage />} />
           <Route
             path="events/:id"
             element={<PlaceholderPage title="Event details" />}
