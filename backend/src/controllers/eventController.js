@@ -1,5 +1,7 @@
 import slugify from "slugify";
 import Event from "../models/eventModel.js";
+import Registration from "../models/registrationModel.js";
+import TicketCategory from "../models/ticketCategoryModel.js";
 import { uploadToImageKit, deleteFromImageKit } from "../utils/imagekitUpload.js";
 import { createEventSchema, updateEventSchema } from "../validators/eventValidator.js";
 
@@ -152,6 +154,35 @@ export async function updateEventStatus(req, res, next) {
     req.event.status = status;
     await req.event.save();
     res.json({ success: true, data: req.event });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/events/:id/stats — per-event stats for the detail page
+export async function getEventStats(req, res, next) {
+  try {
+    const event = req.event;
+
+    const [registrations, categories] = await Promise.all([
+      Registration.countDocuments({ eventId: event._id, status: "confirmed" }),
+      TicketCategory.find({ eventId: event._id }).select(
+        "name quantity seatsBooked"
+      ),
+    ]);
+
+    res.json({
+      success: true,
+      data: {
+        totalRegistrations: registrations,
+        categories: categories.map((c) => ({
+          name: c.name,
+          quantity: c.quantity,
+          seatsBooked: c.seatsBooked,
+          seatsRemaining: c.quantity - c.seatsBooked,
+        })),
+      },
+    });
   } catch (err) {
     next(err);
   }
