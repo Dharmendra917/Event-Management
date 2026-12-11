@@ -47,7 +47,7 @@ export default function LoginPage() {
               Welcome back
             </h1>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Sign in to manage your events and attendees.
+              Log in to manage your events and attendees.
             </p>
           </div>
 
@@ -89,7 +89,7 @@ export default function LoginPage() {
               disabled={loading}
               className="inline-flex w-full items-center justify-center rounded-xl bg-indigo-600 px-5 py-3.5 font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {loading ? "Logging in…" : "Sign in"}
+              {loading ? "Logging in…" : "Log in"}
             </button>
           </form>
 
