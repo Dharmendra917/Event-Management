@@ -5,6 +5,7 @@ import morgan from "morgan";
 import path from "path";
 import { config } from "./config/config.js";
 import authRoutes from "./routes/authRoutes.js";
+import dashboardRoutes from "../src/routes/dashboardRoutes.js"
 
 const app = express();
 
@@ -24,6 +25,9 @@ app.get("/api/health", (_req, res) => {
 
 // auth routes
 app.use("/api/auth",authRoutes)
+
+// dashboard routes
+app.use("/api/dashboard", dashboardRoutes);
 
 // 404 handler
 app.use((req, res) => {
