@@ -1,3 +1,4 @@
+# Loom Video URL: https://1drv.ms/v/c/a31a48d9ebe29384/IQBERXXLekfZRZd7k9dYIo2NAW8UIWuHpXgtuGZXi5tIUkI?e=Cy7oKd
 # 1. Clone
 git clone <repo-url>
 cd Event-Management
