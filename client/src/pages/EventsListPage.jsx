@@ -113,6 +113,7 @@ export default function EventsListPage() {
                 >
                   Manage <RiArrowRightLine size={16} />
                 </Link>
+                
               </div>
             </div>
           ))}
