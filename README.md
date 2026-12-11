@@ -95,3 +95,64 @@ Organizations can create, view, and edit their own events. Banner and logo image
 - Ownership enforced (`requireEventOwnership`) — org A cannot access org B's events (403)
 - Only image files accepted (MIME check)
 - 5 MB file size limit
+
+## Event Detail, Delete & Public Preview
+
+Organizations can now view a full event detail page, publish/close/cancel events, delete events with confirmation, and preview the public event page.
+
+### New Endpoints
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| GET | `/api/events/:id/stats` | Yes | Registrations count + per-category seats booked/remaining |
+| GET | `/api/public/events/:slug` | No | Public event data (only `published` events) |
+
+### Event Detail Page Features
+
+- Banner, name, status badge, description
+- Date, time, venue, mode (online/offline)
+- Stats strip: registrations, ticket categories, seats remaining
+- Ticket category breakdown (if any)
+- Edit button → `/dashboard/events/:id/edit`
+- Delete button → confirmation modal
+
+### Status Actions
+
+| Current Status | Available Actions |
+|----------------|-------------------|
+| `draft` | Publish event |
+| `published` | Close registrations, Cancel event, View public page |
+| `closed` | Reopen registrations |
+| `cancelled` | (no actions) |
+
+### Delete Event
+
+- Confirmation modal required
+- Deletes event document from MongoDB
+- Removes `banner` and `logo` files from ImageKit
+- Redirects to `/dashboard/events` after success
+
+### Public Event Page
+
+- URL: `/event/:slug`
+- Only accessible when event status is `published`
+- Returns 404 for draft/closed/cancelled events
+- Shows banner, name, date, venue, mode, description
+- Registration form will be added in Phase 5
+
+### Test Flow
+
+1. Open event from `/dashboard/events` → detail page
+2. Click **Publish** → badge turns green, "View public page" appears
+3. Click **View public page** → opens `/event/:slug` in new tab
+4. Click **Close registrations** → badge turns amber, "Reopen" appears
+5. Click **Cancel event** → confirmation → badge turns red
+6. Click **Delete** → confirmation → event removed, ImageKit files deleted
+7. Cross-org access to another org's event → `403 Forbidden`
+
+### Security
+
+- All dashboard routes enforce `requireEventOwnership`
+- Public route only returns `published` events with limited fields (no orgId, no file IDs)
+- Delete removes ImageKit files before deleting the MongoDB document
+- Confirmation modals prevent accidental deletions
