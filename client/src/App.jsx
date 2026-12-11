@@ -10,6 +10,8 @@ import DashboardLayout from "./components/DashboardLayout.jsx";
 import CreateEventPage from "./pages/CreateEventPage.jsx";
 import EditEventPage from "./pages/EditEventPage.jsx";
 import EventsListPage from "./pages/EventsListPage.jsx";
+import EventDetailPage from "./pages/EventDetailPage.jsx";
+import PublicEventPage from "./pages/PublicEventPage.jsx";
 
 function App() {
   return (
@@ -18,6 +20,8 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/event/:slug" element={<PublicEventPage />} />
+
         <Route
           path="/dashboard"
           element={
@@ -27,16 +31,12 @@ function App() {
           }
         >
           <Route index element={<DashboardPage />} />
+
           <Route path="events" element={<EventsListPage />} />
-          <Route
-            path="events/new"
-            element={<CreateEventPage/>}
-          />
+          <Route path="events/new" element={<CreateEventPage />} />
+          <Route path="events/:id" element={<EventDetailPage />} />
           <Route path="events/:id/edit" element={<EditEventPage />} />
-          <Route
-            path="events/:id"
-            element={<PlaceholderPage title="Event details" />}
-          />
+
           <Route
             path="settings"
             element={<PlaceholderPage title="Settings" />}
