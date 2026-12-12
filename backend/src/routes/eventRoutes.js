@@ -18,6 +18,7 @@ router.get("/", event.listEvents);
 router.get("/:id/stats", requireEventOwnership, event.getEventStats);
 router.get("/:id", requireEventOwnership, event.getEvent);
 router.put("/:id", requireEventOwnership, uploadFields, event.updateEvent);
+router.patch("/:id/landing-page", requireEventOwnership, event.saveLandingPage);
 router.patch("/:id/status", requireEventOwnership, event.updateEventStatus);
 router.delete("/:id", requireEventOwnership, event.deleteEvent);
 
