@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { RiCalendarLine, RiMapPinLine, RiGlobalLine } from "@remixicon/react";
+import {
+  RiCalendarLine,
+  RiMapPinLine,
+  RiGlobalLine,
+  RiTimeLine,
+} from "@remixicon/react";
+// Import Puck's Render component and its base styles
+import { Render } from "@puckeditor/core";
+import "@puckeditor/core/puck.css";
+// Import the same config used by the builder
+import { puckConfig } from "../../lib/puckConfig.jsx";
 import { eventApi } from "../../lib/eventApi.js";
 
 export default function PublicEventPage() {
@@ -19,18 +29,27 @@ export default function PublicEventPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div
+        className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50"
+        role="status"
+      >
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-indigo-600" />
+        <p className="text-sm font-medium text-slate-500">Loading event…</p>
       </div>
     );
   }
 
   if (error || !event) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">Event not found</h1>
-          <p className="mt-2 text-sm text-slate-600">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-indigo-50 px-4">
+        <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl shadow-slate-200/60 sm:p-10">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+            <RiCalendarLine size={28} aria-hidden="true" />
+          </span>
+          <h1 className="mt-5 text-2xl font-bold text-slate-900">
+            Event not found
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
             This event may be unpublished or no longer available.
           </p>
         </div>
@@ -40,54 +59,149 @@ export default function PublicEventPage() {
 
   const date = event.eventDate ? new Date(event.eventDate) : null;
 
+  // Puck data is only valid if it has a content array with at least one block
+  const hasLandingData =
+    event.landingPageData &&
+    Array.isArray(event.landingPageData.content) &&
+    event.landingPageData.content.length > 0;
+
   return (
     <div className="min-h-screen bg-slate-50">
-      {event.bannerUrl && (
-        <img
-          src={event.bannerUrl}
-          alt=""
-          className="h-64 w-full object-cover"
+      <header className="relative isolate flex min-h-[22rem] items-end overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-800 to-violet-800 sm:min-h-[28rem]">
+        {event.bannerUrl && (
+          <img
+            src={event.bannerUrl}
+            alt=""
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+          />
+        )}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/10"
         />
-      )}
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-4xl font-bold tracking-tight text-slate-900">
-          {event.name}
-        </h1>
-        <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-600">
-          {date && (
-            <span className="inline-flex items-center gap-1.5">
-              <RiCalendarLine size={16} />
-              {date.toLocaleDateString(undefined, {
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-              })}
-              {event.startTime && ` · ${event.startTime}`}
+        <div className="mx-auto w-full max-w-6xl px-4 pb-14 pt-20 sm:px-6 sm:pb-16 lg:px-8">
+          <div className="max-w-4xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-white backdrop-blur">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              You’re invited
             </span>
+            <h1 className="mt-5 break-words text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
+              {event.name}
+            </h1>
+            {event.description && (
+              <p className="mt-4 line-clamp-3 max-w-2xl text-base leading-7 text-white/85 sm:text-lg">
+                {event.description}
+              </p>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
+        <section
+          aria-label="Event details"
+          className="relative -mt-7 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/5 sm:-mt-8 sm:grid-cols-2 sm:p-5 lg:grid-cols-4"
+        >
+          {date && (
+            <div className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 p-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+                <RiCalendarLine size={20} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Date
+                </p>
+                <p className="mt-0.5 truncate text-sm font-bold text-slate-900">
+                  {date.toLocaleDateString(undefined, {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </p>
+              </div>
+            </div>
+          )}
+          {(event.startTime || event.endTime) && (
+            <div className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 p-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+                <RiTimeLine size={20} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Time
+                </p>
+                <p className="mt-0.5 truncate text-sm font-bold text-slate-900">
+                  {event.startTime}
+                  {event.endTime && ` – ${event.endTime}`}
+                </p>
+              </div>
+            </div>
           )}
           {event.venue && (
-            <span className="inline-flex items-center gap-1.5">
-              <RiMapPinLine size={16} />
-              {event.venue}
-            </span>
+            <div className="flex min-w-0 items-start gap-3 rounded-xl bg-slate-50 p-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+                <RiMapPinLine size={20} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Venue
+                </p>
+                <p className="mt-0.5 break-words text-sm font-bold leading-5 text-slate-900">
+                  {event.venue}
+                </p>
+              </div>
+            </div>
           )}
-          <span className="inline-flex items-center gap-1.5">
-            <RiGlobalLine size={16} />
-            {event.mode === "online" ? "Online" : "Offline"}
-          </span>
-        </div>
+          <div className="flex min-w-0 items-center gap-3 rounded-xl bg-slate-50 p-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <RiGlobalLine size={20} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Event format
+              </p>
+              <p className="mt-0.5 truncate text-sm font-bold capitalize text-slate-900">
+                {event.mode === "online" ? "Online" : "In person"}
+              </p>
+            </div>
+          </div>
+        </section>
 
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-slate-900">About this event</h2>
-          <p className="mt-2 whitespace-pre-line leading-7 text-slate-600">
-            {event.description || "No description provided."}
-          </p>
-        </div>
+        <div className="mx-auto mt-10 max-w-4xl">
+          {!hasLandingData && (
+            <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-indigo-600">
+                About the event
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                What to expect
+              </h2>
+              <p className="mt-4 whitespace-pre-line text-base leading-8 text-slate-600">
+                {event.description || "More event details will be shared soon."}
+              </p>
+            </section>
+          )}
 
-        <p className="mt-8 text-center text-sm text-slate-500">
-          Registration form coming in Phase 5.
-        </p>
-      </div>
+          {hasLandingData && (
+            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
+              <Render config={puckConfig} data={event.landingPageData} />
+            </section>
+          )}
+
+          <section className="mt-8 rounded-3xl bg-gradient-to-r from-indigo-700 to-violet-700 px-6 py-8 text-center text-white shadow-lg shadow-indigo-200 sm:px-10">
+            <h2 className="text-xl font-bold sm:text-2xl">
+              Make plans to join us
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-indigo-100 sm:text-base">
+              We look forward to seeing you there. Registration details will be
+              available soon.
+            </p>
+            <span className="mt-5 inline-flex items-center rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white/90">
+              Registration opening soon
+            </span>
+          </section>
+        </div>
+      </main>
     </div>
   );
 }
