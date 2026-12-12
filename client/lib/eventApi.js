@@ -22,4 +22,6 @@ export const eventApi = {
 
   getPublic: (slug) =>
     api.get(`/public/events/${slug}`).then((r) => r.data.data),
+  saveLandingPage: (id, puckData) =>
+    api.patch(`/events/${id}/landing-page`, puckData).then((r) => r.data),
 };
