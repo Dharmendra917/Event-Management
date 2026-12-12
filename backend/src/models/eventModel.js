@@ -36,6 +36,10 @@ const eventSchema = new mongoose.Schema(
     regStartDate: { type: Date },
     regEndDate: { type: Date },
     maxRegistrations: { type: Number, default: 0 },
+    landingPageData: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {}, // Default empty object,
+    },
   },
   { timestamps: true },
 );
