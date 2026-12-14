@@ -2,8 +2,14 @@ import slugify from "slugify";
 import Event from "../models/eventModel.js";
 import Registration from "../models/registrationModel.js";
 import TicketCategory from "../models/ticketCategoryModel.js";
-import { uploadToImageKit, deleteFromImageKit } from "../utils/imagekitUpload.js";
-import { createEventSchema, updateEventSchema } from "../validators/eventValidator.js";
+import {
+  uploadToImageKit,
+  deleteFromImageKit,
+} from "../utils/imagekitUpload.js";
+import {
+  createEventSchema,
+  updateEventSchema,
+} from "../validators/eventValidator.js";
 
 // POST /api/events
 export async function createEvent(req, res, next) {
@@ -31,7 +37,7 @@ export async function createEvent(req, res, next) {
       const { url, fileId } = await uploadToImageKit(
         file.buffer,
         `banner-${event._id}-${Date.now()}`,
-        "/events/banners"
+        "/events/banners",
       );
       event.bannerUrl = url;
       event.bannerFileId = fileId; // Store for later deletion.
@@ -43,7 +49,7 @@ export async function createEvent(req, res, next) {
       const { url, fileId } = await uploadToImageKit(
         file.buffer,
         `logo-${event._id}-${Date.now()}`,
-        "/events/logos"
+        "/events/logos",
       );
       event.logoUrl = url;
       event.logoFileId = fileId;
@@ -101,7 +107,7 @@ export async function updateEvent(req, res, next) {
       const { url, fileId } = await uploadToImageKit(
         file.buffer,
         `banner-${event._id}-${Date.now()}`,
-        "/events/banners"
+        "/events/banners",
       );
       event.bannerUrl = url;
       event.bannerFileId = fileId;
@@ -114,7 +120,7 @@ export async function updateEvent(req, res, next) {
       const { url, fileId } = await uploadToImageKit(
         file.buffer,
         `logo-${event._id}-${Date.now()}`,
-        "/events/logos"
+        "/events/logos",
       );
       event.logoUrl = url;
       event.logoFileId = fileId;
@@ -149,7 +155,9 @@ export async function updateEventStatus(req, res, next) {
     const { status } = req.body;
     const allowed = ["draft", "published", "closed", "cancelled"];
     if (!allowed.includes(status)) {
-      return res.status(400).json({ success: false, message: "Invalid status" });
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid status" });
     }
     req.event.status = status;
     await req.event.save();
@@ -167,7 +175,7 @@ export async function getEventStats(req, res, next) {
     const [registrations, categories] = await Promise.all([
       Registration.countDocuments({ eventId: event._id, status: "confirmed" }),
       TicketCategory.find({ eventId: event._id }).select(
-        "name quantity seatsBooked"
+        "name quantity seatsBooked",
       ),
     ]);
 
@@ -183,6 +191,29 @@ export async function getEventStats(req, res, next) {
         })),
       },
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function saveLandingPage(req, res, next) {
+  try {
+    const puckData = req.body;
+
+    if (!puckData && typeof puckData === "object") {
+      res.status(400).json({
+        success: false,
+        message: "Invalid Puch data format.",
+      });
+    }
+
+    const event = req.event;
+    event.landingPageData = puckData;
+    await event.save();
+
+    res
+      .status(200)
+      .json({ success: true, message: "Landing page updated successfully!" });
   } catch (err) {
     next(err);
   }

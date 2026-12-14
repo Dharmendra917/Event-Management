@@ -11,7 +11,7 @@ router.get("/events/:slug", async (req, res, next) => {
       slug: req.params.slug,
       status: "published",
     }).select(
-      "name slug description category eventDate startTime endTime venue mode bannerUrl logoUrl organizerDetails contactInfo theme status"
+      "name slug description category eventDate startTime endTime venue mode bannerUrl logoUrl organizerDetails contactInfo theme status landingPageData"
     );
 
     if (!event) {

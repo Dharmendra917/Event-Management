@@ -14,6 +14,7 @@ import {
   RiGroupLine,
   RiTicketLine,
   RiTimeLine,
+  RiLayoutLine,
 } from "@remixicon/react";
 import toast from "react-hot-toast";
 import { eventApi } from "../../lib/eventApi.js";
@@ -220,6 +221,12 @@ export default function EventDetailPage() {
                 <RiExternalLinkLine size={16} /> View public page
               </Link>
             )}
+            <Link
+              to={`/dashboard/events/${event._id}/builder`}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
+            >
+              <RiLayoutLine size={16} /> Build landing page
+            </Link>
           </div>
         </div>
       </section>
@@ -264,7 +271,7 @@ export default function EventDetailPage() {
               <p className="text-2xl font-bold text-slate-900">
                 {stats?.categories?.reduce(
                   (sum, c) => sum + c.seatsRemaining,
-                  0
+                  0,
                 ) ?? 0}
               </p>
             </div>

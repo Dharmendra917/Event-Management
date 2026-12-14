@@ -12,6 +12,7 @@ import EditEventPage from "./pages/EditEventPage.jsx";
 import EventsListPage from "./pages/EventsListPage.jsx";
 import EventDetailPage from "./pages/EventDetailPage.jsx";
 import PublicEventPage from "./pages/PublicEventPage.jsx";
+import LandingPageBuilderPage from "./pages/LandingPageBuilderPage.jsx";
 
 function App() {
   return (
@@ -36,6 +37,7 @@ function App() {
           <Route path="events/new" element={<CreateEventPage />} />
           <Route path="events/:id" element={<EventDetailPage />} />
           <Route path="events/:id/edit" element={<EditEventPage />} />
+          <Route path="events/:id/builder" element={<LandingPageBuilderPage />} />
 
           <Route
             path="settings"
