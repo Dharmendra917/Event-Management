@@ -15,6 +15,7 @@ import {
   RiTicketLine,
   RiTimeLine,
   RiLayoutLine,
+  RiFileList3Line,
 } from "@remixicon/react";
 import toast from "react-hot-toast";
 import { eventApi } from "../../lib/eventApi.js";
@@ -210,7 +211,6 @@ export default function EventDetailPage() {
                 <RiPlayCircleLine size={16} /> Reopen registrations
               </button>
             )}
-
             {event.status === "published" && (
               <Link
                 to={publicUrl}
@@ -226,6 +226,13 @@ export default function EventDetailPage() {
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
             >
               <RiLayoutLine size={16} /> Build landing page
+            </Link>
+
+            <Link
+              to={`/dashboard/events/${event._id}/form-builder`}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+            >
+              <RiFileList3Line size={16} /> Build form
             </Link>
           </div>
         </div>
