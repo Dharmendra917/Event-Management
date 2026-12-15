@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   RiCalendarLine,
@@ -12,12 +12,15 @@ import "@puckeditor/core/puck.css";
 // Import the same config used by the builder
 import { puckConfig } from "../../lib/puckConfig.jsx";
 import { eventApi } from "../../lib/eventApi.js";
+import PublicRegistrationForm from "../components/PublicRegistrationForm.jsx";
 
 export default function PublicEventPage() {
   const { slug } = useParams();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const registrationDialogRef = useRef(null);
 
   useEffect(() => {
     eventApi
@@ -26,6 +29,11 @@ export default function PublicEventPage() {
       .catch((err) => setError(err.message || "Event not found"))
       .finally(() => setLoading(false));
   }, [slug]);
+
+  useEffect(() => {
+    const dialog = registrationDialogRef.current;
+    if (registrationOpen && dialog && !dialog.open) dialog.showModal();
+  }, [registrationOpen]);
 
   if (loading) {
     return (
@@ -67,6 +75,18 @@ export default function PublicEventPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
+      {event.formFields?.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={registrationOpen}
+          aria-controls="event-registration-form"
+          onClick={() => setRegistrationOpen(true)}
+          className="fixed right-4 top-4 z-40 inline-flex min-h-11 items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/20 transition hover:-translate-y-0.5 hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 sm:right-6 sm:top-6"
+        >
+          Register now
+        </button>
+      )}
+
       <header className="relative isolate flex min-h-[22rem] items-end overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-800 to-violet-800 sm:min-h-[28rem]">
         {event.bannerUrl && (
           <img
@@ -188,18 +208,49 @@ export default function PublicEventPage() {
             </section>
           )}
 
-          <section className="mt-8 rounded-3xl bg-gradient-to-r from-indigo-700 to-violet-700 px-6 py-8 text-center text-white shadow-lg shadow-indigo-200 sm:px-10">
-            <h2 className="text-xl font-bold sm:text-2xl">
-              Make plans to join us
-            </h2>
-            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-indigo-100 sm:text-base">
-              We look forward to seeing you there. Registration details will be
-              available soon.
-            </p>
-            <span className="mt-5 inline-flex items-center rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white/90">
-              Registration opening soon
-            </span>
-          </section>
+          {event.formFields?.length > 0 && (
+            <dialog
+              ref={registrationDialogRef}
+              id="event-registration-form"
+              aria-labelledby="registration-heading"
+              aria-describedby="registration-description"
+              onClose={() => setRegistrationOpen(false)}
+              className="fixed inset-0 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-3xl border-0 bg-white p-0 shadow-2xl backdrop:bg-slate-950/60"
+            >
+              <div className="p-5 sm:p-8">
+                <div className="mb-6 flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">
+                      Registration
+                    </p>
+                    <h2
+                      id="registration-heading"
+                      className="mt-1 text-2xl font-bold tracking-tight text-slate-900"
+                    >
+                      Reserve your place
+                    </h2>
+                    <p
+                      id="registration-description"
+                      className="mt-2 text-sm leading-6 text-slate-600"
+                    >
+                      Fill in the details below to register for this event.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => registrationDialogRef.current?.close()}
+                    className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                  >
+                    Close
+                  </button>
+                </div>
+                <PublicRegistrationForm
+                  fields={event.formFields}
+                  eventId={event._id}
+                />
+              </div>
+            </dialog>
+          )}
         </div>
       </main>
     </div>

@@ -1,10 +1,9 @@
 import { Router } from "express";
+import FormField from "../models/formFieldModel.js";
 import Event from "../models/eventModel.js";
 
 const router = Router();
 
-// GET /api/public/events/:slug — public event data (no auth)
-// Used by the dashboard "View public page" preview.
 router.get("/events/:slug", async (req, res, next) => {
   try {
     const event = await Event.findOne({
@@ -20,7 +19,11 @@ router.get("/events/:slug", async (req, res, next) => {
         .json({ success: false, message: "Event not found or not published" });
     }
 
-    res.json({ success: true, data: event });
+    const formFields = await FormField.find({ eventId: event._id })
+      .sort({ order: 1 })
+      .lean();
+
+    res.json({ success: true, data: { ...event.toObject(), formFields } });
   } catch (err) {
     next(err);
   }

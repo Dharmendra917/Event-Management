@@ -157,3 +157,77 @@ Organizations can now view a full event detail page, publish/close/cancel events
 - Public route only returns `published` events with limited fields (no orgId, no file IDs)
 - Delete removes ImageKit files before deleting the MongoDB document
 - Confirmation modals prevent accidental deletions
+
+## Dynamic Registration Form Builder (Phase 5)
+
+Organizations can build custom registration forms for their events. Each event has its own set of fields — label, type, required flag, placeholder, and options for choice fields. The form renders automatically on the public event page.
+
+### Field Types
+
+| Type | Description |
+|------|-------------|
+| text | Short text input |
+| textarea | Long text input |
+| email | Email input with format validation |
+| phone | Phone input with format validation |
+| number | Numeric input |
+| dropdown | Select with custom options |
+| radio | Radio buttons with custom options |
+| checkbox | Multiple checkboxes with custom options |
+| date | Date picker |
+
+### Endpoints
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| GET | `/api/events/:id/form-fields` | Yes | List all fields for an event (ordered) |
+| PUT | `/api/events/:id/form-fields` | Yes | Replace all fields for an event |
+
+### FormField Model
+
+| Field | Type | Notes |
+|-------|------|-------|
+| eventId | ObjectId | Owner event |
+| label | String | Display label, required |
+| fieldKey | String | Unique per event, used as answer key |
+| type | String | One of the 9 field types |
+| required | Boolean | Default false |
+| placeholder | String | Optional |
+| options | [String] | Used by dropdown, radio, checkbox |
+| order | Number | Field order in the form |
+| validation | Object | min, max, minLength, maxLength, pattern |
+
+### Builder Features
+
+- Quick-add presets (Full Name, Email, Phone, College, Course, Year, Company, Designation, Age, Gender, Address)
+- Add custom fields
+- Reorder fields with up/down buttons
+- Mark required / optional
+- Custom options for dropdown, radio, checkbox
+- Live preview of the form
+- Save replaces all fields for the event (transaction-safe)
+
+### Public Registration Form
+
+- Renders automatically on `/event/:slug` when the event has form fields
+- Client-side validation: required fields, email format, phone format
+- Submission API wired in Phase 8 (participant registration)
+
+### Security
+
+- Form builder routes enforce `requireAuth` + `requireEventOwnership`
+- Duplicate `fieldKey` rejected server-side
+- `fieldKey` validated with regex (letters, numbers, underscore only)
+- Public form only renders for `published` events
+- Public event response includes sorted `formFields`
+
+### Test Flow
+
+1. Open event → **Build form**
+2. Quick-add "Full Name", "Email" → fields appear in editor and preview
+3. Change type to dropdown → add options
+4. Mark "Email" as required → Save
+5. Publish event → open `/event/:slug`
+6. "Register for this event" section shows the form
+7. Submit with empty required field → validation error
+8. Fill and submit → placeholder toast (registration API in leter)
