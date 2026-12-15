@@ -1,5 +1,5 @@
-import FormField from "../models/FormField.js";
-import { formFieldsArraySchema } from "../validators/formField.validator.js";
+import FormField from "../models/formFieldModel.js";
+import { formFieldsArraySchema } from "../validators/formFieldValidator.js";
 
 // GET /api/events/:id/form-fields
 export async function getFormFields(req, res, next) {

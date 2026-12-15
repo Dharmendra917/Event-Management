@@ -1,4 +1,8 @@
-import FormField from "../models/FormField.js";
+import { Router } from "express";
+import FormField from "../models/formFieldModel.js";
+import Event from "../models/eventModel.js";
+
+const router = Router();
 
 router.get("/events/:slug", async (req, res, next) => {
   try {
@@ -24,3 +28,5 @@ router.get("/events/:slug", async (req, res, next) => {
     next(err);
   }
 });
+
+export default router;

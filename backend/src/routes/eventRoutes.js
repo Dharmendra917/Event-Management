@@ -3,7 +3,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { requireEventOwnership } from "../middleware/ownership.js";
 import { upload } from "../middleware/upload.js";
 import * as event from "../controllers/eventController.js";
-import formFieldRoutes from "./formField.routes.js";
+import formFieldRoutes from "./formFieldRoutes.js";
 
 const router = Router();
 router.use(requireAuth);
