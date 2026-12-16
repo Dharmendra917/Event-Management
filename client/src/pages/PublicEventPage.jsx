@@ -247,6 +247,7 @@ export default function PublicEventPage() {
                 <PublicRegistrationForm
                   fields={event.formFields}
                   eventId={event._id}
+                  ticketCategories={event.ticketCategories || []}
                 />
               </div>
             </dialog>

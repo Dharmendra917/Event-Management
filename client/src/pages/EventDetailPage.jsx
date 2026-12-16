@@ -234,6 +234,12 @@ export default function EventDetailPage() {
             >
               <RiFileList3Line size={16} /> Build form
             </Link>
+            <Link
+              to={`/dashboard/events/${event._id}/tickets`}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+            >
+              <RiTicketLine size={16} /> Tickets & capacity
+            </Link>
           </div>
         </div>
       </section>
