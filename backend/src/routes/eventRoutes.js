@@ -4,6 +4,7 @@ import { requireEventOwnership } from "../middleware/ownership.js";
 import { upload } from "../middleware/upload.js";
 import * as event from "../controllers/eventController.js";
 import formFieldRoutes from "./formFieldRoutes.js";
+import ticketCategoryRoutes from "./ticketCategoryRoutes.js"
 
 const router = Router();
 router.use(requireAuth);
@@ -24,5 +25,7 @@ router.patch("/:id/status", requireEventOwnership, event.updateEventStatus);
 router.delete("/:id", requireEventOwnership, event.deleteEvent);
 // Nested route for form fields
 router.use("/:id/form-fields", formFieldRoutes);
+
+router.use("/:id/ticket-categories", ticketCategoryRoutes);
 
 export default router;
