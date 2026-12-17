@@ -7,10 +7,6 @@ import {
   RiGlobalLine,
   RiEditLine,
   RiDeleteBinLine,
-  RiPlayCircleLine,
-  RiPauseCircleLine,
-  RiStopCircleLine,
-  RiExternalLinkLine,
   RiGroupLine,
   RiTicketLine,
   RiTimeLine,
@@ -20,6 +16,8 @@ import {
 import toast from "react-hot-toast";
 import { eventApi } from "../../lib/eventApi.js";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import PublicLinkCard from "../components/PublicLinkCard.jsx";
+import PublishPanel from "../components/PublishPanel.jsx";
 
 const statusStyles = {
   draft: "bg-slate-100 text-slate-700",
@@ -58,7 +56,7 @@ export default function EventDetailPage() {
     load();
   }, [id]);
 
-  async function changeStatus(status) {
+  async function updateStatus(status) {
     setActionLoading(true);
     try {
       const updated = await eventApi.updateStatus(id, status);
@@ -69,6 +67,14 @@ export default function EventDetailPage() {
     } finally {
       setActionLoading(false);
     }
+  }
+
+  function changeStatus(status) {
+    if (status === "cancelled") {
+      setConfirm({ type: "cancel" });
+      return;
+    }
+    return updateStatus(status);
   }
 
   async function onDelete() {
@@ -94,7 +100,6 @@ export default function EventDetailPage() {
   }
 
   const date = event.eventDate ? new Date(event.eventDate) : null;
-  const publicUrl = `/event/${event.slug}`;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -173,54 +178,8 @@ export default function EventDetailPage() {
             </div>
           </div>
 
-          {/* Status actions */}
+          {/* Event tools */}
           <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-5">
-            {event.status === "draft" && (
-              <button
-                onClick={() => changeStatus("published")}
-                disabled={actionLoading}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-200 transition hover:bg-emerald-700 disabled:opacity-60"
-              >
-                <RiPlayCircleLine size={16} /> Publish event
-              </button>
-            )}
-            {event.status === "published" && (
-              <>
-                <button
-                  onClick={() => changeStatus("closed")}
-                  disabled={actionLoading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 disabled:opacity-60"
-                >
-                  <RiPauseCircleLine size={16} /> Close registrations
-                </button>
-                <button
-                  onClick={() => setConfirm({ type: "cancel" })}
-                  disabled={actionLoading}
-                  className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60"
-                >
-                  <RiStopCircleLine size={16} /> Cancel event
-                </button>
-              </>
-            )}
-            {event.status === "closed" && (
-              <button
-                onClick={() => changeStatus("published")}
-                disabled={actionLoading}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700 disabled:opacity-60"
-              >
-                <RiPlayCircleLine size={16} /> Reopen registrations
-              </button>
-            )}
-            {event.status === "published" && (
-              <Link
-                to={publicUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-              >
-                <RiExternalLinkLine size={16} /> View public page
-              </Link>
-            )}
             <Link
               to={`/dashboard/events/${event._id}/builder`}
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
@@ -243,6 +202,14 @@ export default function EventDetailPage() {
           </div>
         </div>
       </section>
+
+      <PublicLinkCard slug={event.slug} status={event.status} />
+
+      <PublishPanel
+        event={event}
+        onChangeStatus={changeStatus}
+        loading={actionLoading}
+      />
 
       {/* Stats strip */}
       <section className="grid gap-4 sm:grid-cols-3">
@@ -334,7 +301,7 @@ export default function EventDetailPage() {
         danger
         loading={actionLoading}
         onConfirm={async () => {
-          await changeStatus("cancelled");
+          await updateStatus("cancelled");
           setConfirm(null);
         }}
         onCancel={() => setConfirm(null)}
