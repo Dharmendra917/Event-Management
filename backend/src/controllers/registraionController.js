@@ -177,7 +177,9 @@ export async function createRegistration(req, res, next) {
         registrationId,
         categoryName: category.name,
       },
-    });
+    }).catch((err) =>
+      console.error("Failed to send registration confirmation email:", err),
+    );
 
     res.status(201).json({
       success: true,
