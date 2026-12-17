@@ -2,6 +2,7 @@ import { Router } from "express";
 import FormField from "../models/formFieldModel.js";
 import Event from "../models/eventModel.js";
 import TicketCategory from "../models/ticketCategoryModel.js";
+import { computePublicStatus } from "../utils/publicStatus.js";
 
 const router = Router();
 
@@ -9,7 +10,7 @@ router.get("/events/:slug", async (req, res, next) => {
   try {
     const event = await Event.findOne({
       slug: req.params.slug,
-      status: "published",
+      status: { $in: ["published", "closed", "cancelled"] },
     }).select(
       "name slug description category eventDate startTime endTime venue mode bannerUrl logoUrl organizerDetails contactInfo theme status landingPageData regStartDate regEndDate maxRegistrations",
     );
@@ -17,14 +18,15 @@ router.get("/events/:slug", async (req, res, next) => {
     if (!event) {
       return res
         .status(404)
-        .json({ success: false, message: "Event not found or not published" });
+        .json({ success: false, message: "Event not found or unavailable" });
     }
 
-    const [formFields, categories] = await Promise.all([
+    const [formFields, categories, publicStatus] = await Promise.all([
       FormField.find({ eventId: event._id }).sort({ order: 1 }).lean(),
       TicketCategory.find({ eventId: event._id, isActive: true })
         .sort({ order: 1 })
         .lean(),
+      computePublicStatus(event),
     ]);
     // Attach remaining seats to each category
     const categoriesWithSeats = categories.map((c) => ({
@@ -38,6 +40,7 @@ router.get("/events/:slug", async (req, res, next) => {
         ...event.toObject(),
         formFields,
         ticketCategories: categoriesWithSeats,
+        publicStatus,
       },
     });
   } catch (err) {

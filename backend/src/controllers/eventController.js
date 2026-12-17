@@ -149,24 +149,6 @@ export async function deleteEvent(req, res, next) {
   }
 }
 
-// PATCH /api/events/:id/status
-export async function updateEventStatus(req, res, next) {
-  try {
-    const { status } = req.body;
-    const allowed = ["draft", "published", "closed", "cancelled"];
-    if (!allowed.includes(status)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid status" });
-    }
-    req.event.status = status;
-    await req.event.save();
-    res.json({ success: true, data: req.event });
-  } catch (err) {
-    next(err);
-  }
-}
-
 // GET /api/events/:id/stats — per-event stats for the detail page
 export async function getEventStats(req, res, next) {
   try {
@@ -214,6 +196,41 @@ export async function saveLandingPage(req, res, next) {
     res
       .status(200)
       .json({ success: true, message: "Landing page updated successfully!" });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// PATCH /api/events/:id/status
+export async function updateEventStatus(req, res, next) {
+  try {
+    const { status } = req.body;
+    const allowed = ["draft", "published", "closed", "cancelled"];
+    if (!allowed.includes(status)) {
+      return res.status(400).json({ success: false, message: "Invalid status" });
+    }
+
+    const event = req.event;
+
+    // Publishing requires at least a name and date; slug must exist.
+    if (status === "published") {
+      if (!event.name || !event.eventDate) {
+        return res.status(400).json({
+          success: false,
+          message: "Event name and date are required before publishing",
+        });
+      }
+      if (!event.slug) {
+        return res.status(400).json({
+          success: false,
+          message: "Event slug is missing",
+        });
+      }
+    }
+
+    event.status = status;
+    await event.save();
+    res.json({ success: true, data: event });
   } catch (err) {
     next(err);
   }
