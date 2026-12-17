@@ -15,6 +15,7 @@ import PublicEventPage from "./pages/PublicEventPage.jsx";
 import LandingPageBuilderPage from "./pages/LandingPageBuilderPage.jsx";
 import FormBuilderPage from "./pages/FormBuilderPage.jsx";
 import TicketCategoriesPage from "./pages/TicketCategoriesPage.jsx";
+import RegistrationSuccessPage from "./pages/RegistrationSuccessPage.jsx";
 
 function App() {
   return (
@@ -24,6 +25,10 @@ function App() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/event/:slug" element={<PublicEventPage />} />
+        <Route
+          path="/registration/:registrationId"
+          element={<RegistrationSuccessPage />}
+        />
 
         <Route
           path="/dashboard"

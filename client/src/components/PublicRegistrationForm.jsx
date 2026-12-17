@@ -1,19 +1,22 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   RiArrowRightLine,
   RiLoader4Line,
   RiTicketLine,
 } from "@remixicon/react";
+import { registrationApi } from "../../lib/registrationApi.js";
 
 const inputClass =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100";
 
 export default function PublicRegistrationForm({
   fields,
-  eventId,
+  eventSlug,
   ticketCategories = [],
 }) {
+  const navigate = useNavigate();
   const [values, setValues] = useState({});
   const [selectedCategory, setSelectedCategory] = useState("");
   const [errors, setErrors] = useState({});
@@ -58,13 +61,12 @@ export default function PublicRegistrationForm({
     if (!validate()) return;
     setSubmitting(true);
     try {
-      // Placeholder — Phase 8 will wire the actual registration API
-      console.log("Submit registration", {
-        eventId,
+      const registration = await registrationApi.submit(eventSlug, {
         ticketCategoryId: selectedCategory,
-        values,
+        answers: values,
       });
-      toast.success("Registration submitted (API in Phase 8)");
+      toast.success("Registration successful!");
+      navigate(`/registration/${registration.registrationId}`);
     } catch (err) {
       toast.error(err.message || "Failed to submit");
     } finally {
@@ -73,7 +75,7 @@ export default function PublicRegistrationForm({
   }
 
   const noAvailableCategories =
-    ticketCategories.length > 0 &&
+    ticketCategories.length === 0 ||
     !ticketCategories.some((category) => category.seatsRemaining > 0);
 
   return (
@@ -159,7 +161,9 @@ export default function PublicRegistrationForm({
           </div>
           {noAvailableCategories && (
             <p className="mt-1.5 text-[11px] font-medium text-rose-700">
-              All ticket categories are currently full.
+              {ticketCategories.length === 0
+                ? "No ticket categories are available for this event."
+                : "All ticket categories are currently full."}
             </p>
           )}
           {errors.category && !noAvailableCategories && (
@@ -355,7 +359,7 @@ export default function PublicRegistrationForm({
           "Registration unavailable"
         ) : (
           <>
-            Complete registration
+            Submit registration
             <RiArrowRightLine size={18} aria-hidden="true" />
           </>
         )}

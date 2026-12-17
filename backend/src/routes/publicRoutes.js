@@ -2,9 +2,16 @@ import { Router } from "express";
 import FormField from "../models/formFieldModel.js";
 import Event from "../models/eventModel.js";
 import TicketCategory from "../models/ticketCategoryModel.js";
+import {
+  createRegistration,
+  getRegistrationByCode,
+} from "../controllers/registraionController.js";
 import { computePublicStatus } from "../utils/publicStatus.js";
 
 const router = Router();
+
+router.post("/events/:slug/register", createRegistration);
+router.get("/registrations/:registrationId", getRegistrationByCode);
 
 router.get("/events/:slug", async (req, res, next) => {
   try {

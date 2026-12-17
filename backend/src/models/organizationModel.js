@@ -14,7 +14,7 @@ const orgSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true, },
     logoUrl: { type: String, default: "" },
     description: { type: String, default: "" },
-    isActive: { type: Boolean, default: true },
+    isActive: { type: Boolean, default: false },
     role: { type: String, enum: ["org", "admin"], default: "org" },
   },
   { timestamps: true }

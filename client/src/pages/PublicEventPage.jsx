@@ -315,7 +315,7 @@ export default function PublicEventPage() {
                 </div>
                 <PublicRegistrationForm
                   fields={event.formFields}
-                  eventId={event._id}
+                  eventSlug={event.slug}
                   ticketCategories={event.ticketCategories || []}
                 />
               </div>
